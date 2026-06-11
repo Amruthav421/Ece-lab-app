@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SV Tech ECE Lab</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0a0e1a; color: #e8eaf0; }
+.app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+/* Header */
+.header { background: #0d1b3e; padding: 16px; border-bottom: 0.5px solid #1e2d5a; }
+.header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon { width: 38px; height: 38px; background: linear-gradient(135deg,#2563eb,#1d4ed8); border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px #2563eb55; }
+.logo-text { font-size: 20px; font-weight: 700; color: #e8eaf0; letter-spacing: 0.3px; }
+.logo-badge { font-size: 10px; background: #1e3a8a; color: #93c5fd; padding: 3px 8px; border-radius: 5px; font-weight: 600; letter-spacing: 0.5px; }
+.search-bar { display: flex; align-items: center; gap: 10px; background: #111827; border: 0.5px solid #1e2d5a; border-radius: 12px; padding: 11px 14px; }
+.search-bar input { background: none; border: none; outline: none; color: #e8eaf0; font-size: 14px; flex: 1; }
+.search-bar input::placeholder { color: #4b5563; }
+
+/* Tabs */
+.tabs { display: flex; padding: 10px 16px 0; overflow-x: auto; background: #0d1b3e; scrollbar-width: none; gap: 6px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { padding: 7px 16px; font-size: 13px; border-radius: 20px; cursor: pointer; white-space: nowrap; color: #6b7280; background: transparent; border: 0.5px solid transparent; font-weight: 500; transition: all 0.2s; margin-bottom: 10px; }
+.tab.active { background: #1e3a8a; color: #93c5fd; border-color: #2563eb; }
+
+/* Content */
+.content { background: #111827; padding: 16px; flex: 1; padding-bottom: 90px; }
+
+/* Stats — professional */
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.stat-card { background: #0a0e1a; border: 0.5px solid #1e2d5a; border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+.stat-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.stat-icon.blue { background: #0d1b3e; }
+.stat-icon.green { background: #052e16; }
+.stat-icon.orange { background: #1c1917; }
+.stat-icon.purple { background: #1e1b4b; }
+.stat-info {}
+.stat-val { font-size: 16px; font-weight: 700; color: #e8eaf0; }
+.stat-lbl { font-size: 10px; color: #6b7280; margin-top: 1px; }
+
+/* AI Box */
+.ai-box { background: linear-gradient(135deg,#0d1b3e,#0a1628); border: 0.5px solid #1e3a8a; border-radius: 14px; padding: 14px; margin-bottom: 18px; }
+.ai-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.ai-dot { width: 8px; height: 8px; background: #3b82f6; border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.3} }
+.ai-label { font-size: 13px; color: #93c5fd; font-weight: 600; }
+.ai-sub { font-size: 11px; color: #4b5563; margin-left: auto; }
+.ai-input { display: flex; gap: 8px; }
+.ai-input input { flex: 1; background: #0a0e1a; border: 0.5px solid #1e2d5a; border-radius: 10px; padding: 10px 14px; color: #e8eaf0; font-size: 13px; outline: none; }
+.ai-input input:focus { border-color: #3b82f6; }
+.ai-input button { background: #2563eb; border: none; border-radius: 10px; padding: 10px 18px; color: white; font-size: 13px; cursor: pointer; font-weight: 600; }
+.ai-ans { font-size: 12px; color: #93c5fd; margin-top: 10px; display: none; line-height: 1.7; background: #070d1a; border-radius: 8px; padding: 10px 12px; border-left: 3px solid #2563eb; }
+
+/* Section label */
+.sec-label { font-size: 11px; color: #4b5563; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.sec-label::after { content:''; flex:1; height:0.5px; background:#1e2d5a; }
+
+/* Project Card */
+.project-card { background: #0a0e1a; border: 0.5px solid #1e2d5a; border-radius: 14px; padding: 16px; margin-bottom: 12px; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; }
+.project-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; border-radius:3px 0 0 3px; }
+.project-card.easy::before { background:#4ade80; }
+.project-card.medium::before { background:#fb923c; }
+.project-card.hard::before { background:#f87171; }
+.project-card:active { border-color: #3b82f6; transform: scale(0.99); }
+.card-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.card-title { font-size: 15px; font-weight: 700; color: #e8eaf0; margin-bottom: 4px; }
+.card-desc { font-size: 12px; color: #6b7280; line-height: 1.5; }
+.diff-badge { font-size: 10px; padding: 4px 10px; border-radius: 6px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+.easy-badge { background: #052e16; color: #4ade80; }
+.medium-badge { background: #1c1917; color: #fb923c; }
+.hard-badge { background: #1a0a0a; color: #f87171; }
+.card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.meta-pill { font-size: 11px; padding: 3px 10px; border-radius: 6px; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+.pill-time { background: #111827; color: #9ca3af; border: 0.5px solid #1e2d5a; }
+.pill-tag { background: #0d1b3e; color: #93c5fd; }
+.card-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; border-top: 0.5px solid #1e2d5a; padding-top: 10px; }
+.action-btn { font-size: 11px; color: #6b7280; display: flex; align-items: center; gap: 4px; }
+.save-btn { margin-left: auto; font-size: 20px; cursor: pointer; }
+
+/* Bottom Nav */
+.bottom-nav { display: flex; background: #070d1a; border-top: 0.5px solid #1e2d5a; padding: 10px 0 8px; position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; z-index: 50; }
+.nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; color: #4b5563; padding: 4px 0; transition: color 0.2s; }
+.nav-item.active { color: #3b82f6; }
+.nav-item i { font-size: 22px; }
+.nav-item span { font-size: 10px; font-weight: 500; }
+
+/* Overlay */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 100; overflow-y: auto; }
+.overlay.open { display: block; }
+.detail-sheet { background: #0f172a; border-radius: 20px 20px 0 0; padding: 20px; margin-top: 8vh; border-top: 0.5px solid #1e2d5a; min-height: 92vh; }
+.detail-close { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.detail-close button { background: #1e2d5a; border: none; color: #93c5fd; border-radius: 8px; padding: 7px 16px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.detail-title { font-size: 20px; font-weight: 700; color: #e8eaf0; margin-bottom: 8px; line-height: 1.3; }
+.detail-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.d-pill { font-size: 11px; padding: 5px 12px; border-radius: 7px; font-weight: 600; }
+.detail-desc { font-size: 13px; color: #9ca3af; line-height: 1.7; margin-bottom: 20px; background: #0a0e1a; padding: 12px; border-radius: 10px; border-left: 3px solid #2563eb; }
+
+/* Detail Sections */
+.dsec { margin-bottom: 22px; }
+.dsec-title { font-size: 12px; font-weight: 700; color: #60a5fa; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 0.5px solid #1e2d5a; }
+.comp-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 0.5px solid #111827; }
+.comp-name { font-size: 13px; color: #e8eaf0; font-weight: 500; }
+.comp-where { font-size: 11px; color: #6b7280; margin-top: 2px; }
+
+/* Circuit */
+.circuit-box { background: #070d1a; border: 0.5px solid #1e3a8a; border-radius: 12px; padding: 14px; overflow-x: auto; }
+.circuit-box pre { font-size: 10.5px; color: #7dd3fc; line-height: 1.9; font-family: 'Courier New', monospace; min-width: max-content; }
+
+/* Pin Table */
+.pin-table { width: 100%; border-collapse: collapse; font-size: 12px; border-radius: 10px; overflow: hidden; }
+.pin-table th { background: #0d1b3e; color: #93c5fd; padding: 9px 12px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+.pin-table td { padding: 9px 12px; border-bottom: 0.5px solid #111827; color: #9ca3af; }
+.pin-table tr:last-child td { border-bottom: none; }
+.pin-from { color: #fb923c !important; font-weight: 600; }
+.pin-to { color: #4ade80 !important; font-weight: 600; }
+
+/* Steps */
+.step-item { display: flex; gap: 12px; margin-bottom: 14px; }
+.step-num { width: 28px; height: 28px; background: linear-gradient(135deg,#1e3a8a,#1d4ed8); color: #93c5fd; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+.step-text { font-size: 13px; color: #9ca3af; line-height: 1.6; padding-top: 4px; }
+
+/* Warnings */
+.warn-item { display: flex; gap: 10px; padding: 10px 12px; background: #1a0505; border-radius: 10px; margin-bottom: 8px; border-left: 3px solid #ef4444; }
+.warn-item span { font-size: 12px; color: #fca5a5; line-height: 1.6; }
+
+/* Buy / YT */
+.buy-btn { display: flex; align-items: center; gap: 12px; background: #0a0e1a; border: 0.5px solid #1e3a8a; border-radius: 12px; padding: 13px 16px; margin-bottom: 8px; text-decoration: none; width: 100%; }
+.buy-name { font-size: 13px; color: #e8eaf0; font-weight: 600; }
+.buy-sub { font-size: 11px; color: #6b7280; margin-top: 2px; }
+.yt-btn { display: flex; align-items: center; gap: 14px; background: #0f0505; border: 0.5px solid #7f1d1d; border-radius: 12px; padding: 16px; text-decoration: none; width: 100%; }
+.yt-label { font-size: 14px; color: #fca5a5; font-weight: 700; }
+.yt-sub { font-size: 11px; color: #6b7280; margin-top: 3px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">
+        <div class="logo-icon"><i class="ti ti-cpu" style="color:white;font-size:20px"></i></div>
+        <span class="logo-text">SV Tech</span>
+        <span class="logo-badge">ECE LAB</span>
+      </div>
+      <i class="ti ti-bell-ringing" style="font-size:22px;color:#4b5563;cursor:pointer"></i>
+    </div>
+    <div class="search-bar">
+      <i class="ti ti-search" style="font-size:16px;color:#4b5563"></i>
+      <input placeholder="Search projects, components, topics..." id="search-input" oninput="filterProjects()" />
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'all')">All Projects</div>
+    <div class="tab" onclick="switchTab(this,'embedded')">Embedded</div>
+    <div class="tab" onclick="switchTab(this,'iot')">IoT</div>
+    <div class="tab" onclick="switchTab(this,'comm')">Comms</div>
+    <div class="tab" onclick="switchTab(this,'power')">Power</div>
+  </div>
+
+  <div class="content">
+    <!-- Professional Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="ti ti-books" style="color:#60a5fa;font-size:20px"></i></div>
+        <div class="stat-info"><div class="stat-val">6 Projects</div><div class="stat-lbl">With Full Guide</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="ti ti-circuit-board" style="color:#4ade80;font-size:20px"></i></div>
+        <div class="stat-info"><div class="stat-val">Circuit Diagrams</div><div class="stat-lbl">Pin-by-Pin Guide</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange"><i class="ti ti-list-check" style="color:#fb923c;font-size:20px"></i></div>
+        <div class="stat-info"><div class="stat-val">Step-by-Step</div><div class="stat-lbl">Build Instructions</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple"><i class="ti ti-brand-youtube" style="color:#a78bfa;font-size:20px"></i></div>
+        <div class="stat-info"><div class="stat-val">YouTube Links</div><div class="stat-lbl">Video Tutorials</div></div>
+      </div>
+    </div>
+
+    <!-- AI Assistant -->
+    <div class="ai-box">
+      <div class="ai-header">
+        <div class="ai-dot"></div>
+        <span class="ai-label">AI Project Assistant</span>
+        <span class="ai-sub">Ask anything ECE</span>
+      </div>
+      <div class="ai-input">
+        <input placeholder="e.g. Where to buy Arduino in India?" id="ai-q" />
+        <button onclick="askAI()">Ask</button>
+      </div>
+      <div class="ai-ans" id="ai-ans"></div>
+    </div>
+
+    <div class="sec-label">Projects</div>
+    <div id="projects-list"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="setNav('home')"><i class="ti ti-home"></i><span>Home</span></div>
+    <div class="nav-item" id="nav-saved" onclick="setNav('saved')"><i class="ti ti-bookmark"></i><span>Saved</span></div>
+    <div class="nav-item" id="nav-about" onclick="setNav('about')"><i class="ti ti-info-circle"></i><span>About</span></div>
+    <div class="nav-item" id="nav-profile" onclick="setNav('profile')"><i class="ti ti-user"></i><span>Profile</span></div>
+  </div>
+</div>
+
+<!-- Detail Overlay -->
+<div class="overlay" id="overlay" onclick="handleOverlay(event)">
+  <div class="detail-sheet" id="detail-sheet">
+    <div class="detail-close">
+      <span style="font-size:11px;color:#4b5563;text-transform:uppercase;letter-spacing:1px">Project Details</span>
+      <button onclick="closeDetail()">✕ Close</button>
+    </div>
+    <div id="detail-content"></div>
+  </div>
+</div>
+
+<script>
+const projects = [
+  {
+    id:1, title:"Smart Home Automation", cat:"iot", diff:"medium",
+    desc:"Control home appliances remotely via mobile using Arduino + ESP8266 WiFi. Switch lights, fans and AC from anywhere using a simple phone app.",
+    time:"2–3 days",
+    components:[
+      {name:"Arduino Uno", where:"Robu.in / Amazon India"},
+      {name:"ESP8266 WiFi Module (NodeMCU)", where:"Amazon / Robu.in"},
+      {name:"4-Channel Relay Module", where:"Amazon / local ECE shop"},
+      {name:"DHT11 Temperature Sensor", where:"Any ECE shop / Amazon"},
+      {name:"Jumper Wires (40pcs)", where:"Amazon / local shop"},
+      {name:"Breadboard", where:"Any electronics shop"},
+    ],
+    circuit:`
+  ARDUINO UNO            ESP8266 Module
+  ┌──────────────┐        ┌──────────────┐
+  │           TX ├───────►│ RX           │
+  │           RX │◄───────┤ TX           │
+  │         3.3V ├───────►│ VCC + CH_PD  │
+  │          GND ├───────►│ GND          │
+  └──────────────┘        └──────────────┘
+
+  ARDUINO UNO            RELAY MODULE (4ch)
+  ┌──────────────┐        ┌──────────────┐
+  │           D3 ├───────►│ IN1          ├──► AC Bulb 1
+  │           D4 ├───────►│ IN2          ├──► AC Fan
+  │           D5 ├───────►│ IN3          ├──► AC Socket
+  │           D6 ├───────►│ IN4          ├──► AC Bulb 2
+  │           5V ├───────►│ VCC          │
+  │          GND ├───────►│ GND          │
+  └──────────────┘        └──────────────┘`,
+    pins:[
+      {from:"Arduino TX", to:"ESP8266 RX", note:"Serial data"},
+      {from:"Arduino RX", to:"ESP8266 TX", note:"Serial data"},
+      {from:"Arduino 3.3V", to:"ESP8266 VCC + CH_PD", note:"⚠️ NOT 5V!"},
+      {from:"Arduino GND", to:"ESP8266 GND", note:"Common ground"},
+      {from:"Arduino D3–D6", to:"Relay IN1–IN4", note:"Control signals"},
+      {from:"Arduino 5V", to:"Relay VCC", note:"Relay power"},
+      {from:"DHT11 Data", to:"Arduino D7", note:"Temperature sensor"},
+    ],
+    steps:[
+      "Download Arduino IDE from arduino.cc — install ESP8266 board package from Board Manager",
+      "Connect ESP8266: TX→Arduino RX, RX→TX, VCC+CH_PD→3.3V (NOT 5V), GND→GND",
+      "Connect Relay module: IN1–IN4 to Arduino D3–D6, VCC→5V, GND→GND",
+      "Upload AT test sketch — open Serial Monitor at 115200 baud, type AT → expect OK",
+      "Upload main WiFi control sketch — enter your WiFi name and password in the code",
+      "Install 'MIT App Inventor' and build simple button interface for control",
+      "Connect appliances to Relay COM/NO terminals using insulated wires",
+      "Test each relay from app before connecting any live 230V appliances",
+    ],
+    warnings:[
+      "⚡ NEVER touch relay terminals when 230V AC is connected — risk of electrocution",
+      "ESP8266 is 3.3V ONLY — connecting VCC to Arduino 5V will permanently destroy it",
+      "Always use a 2A fuse in series with AC line for protection",
+      "Test the entire circuit with LED indicators before connecting real appliances",
+    ],
+    youtube:"Smart+Home+Automation+Arduino+ESP8266+relay+complete+tutorial",
+    buy:[
+      {name:"Robu.in", sub:"Best ECE component store in India", url:"https://robu.in"},
+      {name:"Amazon India", sub:"Search: arduino esp8266 relay kit", url:"https://www.amazon.in/s?k=arduino+esp8266+relay+kit"},
+    ],
+    tags:["Arduino","IoT","ESP8266"]
+  },
+  {
+    id:2, title:"RFID Attendance System", cat:"embedded", diff:"easy",
+    desc:"Automated attendance system using RFID cards. LCD shows student name on card tap. Buzzer confirms scan. Great beginner project with practical real-world use.",
+    time:"1–2 days",
+    components:[
+      {name:"Arduino Uno", where:"Robu.in / Amazon India"},
+      {name:"RC522 RFID Module", where:"Amazon / Robu.in"},
+      {name:"RFID Cards/Tags (5 pcs)", where:"Amazon India"},
+      {name:"16x2 LCD Display", where:"Local ECE shop / Amazon"},
+      {name:"I2C LCD Adapter Module", where:"Amazon India"},
+      {name:"5V Buzzer", where:"Any local electronics shop"},
+      {name:"Jumper Wires", where:"Amazon / local shop"},
+    ],
+    circuit:`
+  ARDUINO UNO            RC522 RFID MODULE
+  ┌──────────────┐        ┌──────────────┐
+  │          D10 ├───────►│ SDA (SS)     │
+  │          D13 ├───────►│ SCK          │
+  │          D11 ├───────►│ MOSI         │
+  │          D12 │◄───────┤ MISO         │
+  │           D9 ├───────►│ RST          │
+  │         3.3V ├───────►│ VCC (3.3V)   │
+  │          GND ├───────►│ GND          │
+  └──────────────┘        └──────────────┘
+
+  ARDUINO UNO            LCD via I2C Adapter
+  ┌──────────────┐        ┌──────────────┐
+  │           A4 ├───────►│ SDA          │
+  │           A5 ├───────►│ SCL          │
+  │           5V ├───────►│ VCC          │
+  │          GND ├───────►│ GND          │
+  │           D8 ├───────►│ BUZZER (+)   │
+  └──────────────┘        └──────────────┘`,
+    pins:[
+      {from:"Arduino D10", to:"RC522 SDA/SS", note:"Chip select"},
+      {from:"Arduino D13", to:"RC522 SCK", note:"SPI clock"},
+      {from:"Arduino D11", to:"RC522 MOSI", note:"SPI data out"},
+      {from:"Arduino D12", to:"RC522 MISO", note:"SPI data in"},
+      {from:"Arduino D9", to:"RC522 RST", note:"Reset"},
+      {from:"Arduino 3.3V", to:"RC522 VCC", note:"⚠️ 3.3V only — NOT 5V"},
+      {from:"Arduino A4", to:"LCD I2C SDA", note:"I2C data line"},
+      {from:"Arduino A5", to:"LCD I2C SCL", note:"I2C clock line"},
+      {from:"Arduino D8", to:"Buzzer (+)", note:"Beep on card scan"},
+    ],
+    steps:[
+      "Open Arduino IDE → Library Manager → Search 'MFRC522' → Install",
+      "Also install 'LiquidCrystal I2C' library from Library Manager",
+      "Wire RC522 exactly per diagram — RC522 must use 3.3V, not 5V",
+      "Connect LCD I2C adapter: SDA→A4, SCL→A5, VCC→5V, GND→GND",
+      "Upload 'DumpInfo' example from MFRC522 library examples",
+      "Open Serial Monitor — scan each RFID card and note its UID number",
+      "Add UIDs with student names in the main attendance code array",
+      "Upload final code — LCD shows student name when card is tapped",
+      "Buzzer beeps once for valid card, twice for unregistered card",
+    ],
+    warnings:[
+      "RC522 MUST use 3.3V — connecting to 5V destroys the module instantly",
+      "Run I2C Scanner sketch first to find LCD address (usually 0x27 or 0x3F)",
+      "If LCD shows only black boxes — adjust small contrast screw on I2C adapter",
+      "Keep RFID cards away from mobile phones and strong magnets",
+    ],
+    youtube:"RFID+Attendance+System+Arduino+RC522+LCD+complete+tutorial",
+    buy:[
+      {name:"Robu.in", sub:"RC522 + LCD kits with all components", url:"https://robu.in"},
+      {name:"Amazon India", sub:"Search: RC522 RFID Arduino kit", url:"https://www.amazon.in/s?k=rc522+rfid+arduino+kit"},
+    ],
+    tags:["RFID","Arduino","LCD"]
+  },
+  {
+    id:3, title:"IoT Weather Station", cat:"iot", diff:"medium",
+    desc:"Real-time weather monitoring with cloud data upload to ThingSpeak. Monitors temperature, humidity and pressure. View live graphs from any device.",
+    time:"2–3 days",
+    components:[
+      {name:"NodeMCU ESP8266", where:"Amazon / Robu.in"},
+      {name:"DHT22 Temp & Humidity Sensor", where:"Amazon India"},
+      {name:"BMP180 Pressure Sensor", where:"Amazon / Robu.in"},
+      {name:"0.96 inch OLED Display (I2C)", where:"Amazon India"},
+      {name:"Jumper Wires", where:"Amazon / local shop"},
+      {name:"Micro USB Cable", where:"Any mobile shop"},
+    ],
+    circuit:`
+  NodeMCU ESP8266        DHT22 Sensor
+  ┌──────────────┐        ┌─────────────┐
+  │           D4 ├───────►│ DATA        │
+  │         3.3V ├───────►│ VCC         │
+  │          GND ├───────►│ GND         │
+  └──────────────┘        └─────────────┘
+         │
+         │              BMP180 + OLED (Shared I2C Bus)
+         │               ┌─────────────┐
+         ├── D2 (SDA) ──►│ SDA         │
+         ├── D1 (SCL) ──►│ SCL         │
+         ├── 3.3V ───────►│ VCC         │
+         └── GND ────────►│ GND         │
+                          └─────────────┘`,
+    pins:[
+      {from:"NodeMCU D4", to:"DHT22 Data pin", note:"Temperature + Humidity"},
+      {from:"NodeMCU 3.3V", to:"DHT22 VCC", note:"Sensor power"},
+      {from:"NodeMCU D2", to:"BMP180 SDA + OLED SDA", note:"Shared I2C bus"},
+      {from:"NodeMCU D1", to:"BMP180 SCL + OLED SCL", note:"Shared I2C bus"},
+      {from:"NodeMCU 3.3V", to:"BMP180 VCC + OLED VCC", note:"3.3V power"},
+      {from:"NodeMCU GND", to:"All component GND pins", note:"Common ground"},
+    ],
+    steps:[
+      "Add ESP8266 board URL in Arduino IDE Preferences → Board Manager URL",
+      "Install libraries: DHT sensor library, Adafruit BMP085, Adafruit SSD1306",
+      "Create free account at thingspeak.com → New Channel → Add 3 fields",
+      "Copy your Channel Write API Key from ThingSpeak dashboard",
+      "Enter WiFi SSID, password and ThingSpeak API key in the code",
+      "Connect all sensors as per circuit diagram above",
+      "Upload code → open Serial Monitor to verify data is being sent",
+      "Open ThingSpeak on any phone/computer to see live data graphs",
+    ],
+    warnings:[
+      "NodeMCU analog pin supports max 1V — use 3.3V sensors only",
+      "DHT22 needs a 10kΩ pull-up resistor between Data pin and VCC",
+      "ThingSpeak free plan allows data upload every 15 seconds minimum",
+      "If OLED conflicts with BMP180 — run I2C scanner to confirm addresses",
+    ],
+    youtube:"IoT+Weather+Station+NodeMCU+ESP8266+ThingSpeak+full+tutorial",
+    buy:[
+      {name:"Robu.in", sub:"NodeMCU + sensor bundles available", url:"https://robu.in"},
+      {name:"Amazon India", sub:"Search: NodeMCU weather station kit", url:"https://www.amazon.in/s?k=nodemcu+weather+station+kit"},
+    ],
+    tags:["NodeMCU","IoT","ThingSpeak"]
+  },
+  {
+    id:4, title:"Solar Energy Monitor", cat:"power", diff:"easy",
+    desc:"Monitor solar panel voltage, current and power output in real-time on LCD display. Calculates total energy generated and displays all readings clearly.",
+    time:"1 day",
+    components:[
+      {name:"Arduino Uno", where:"Robu.in / Amazon"},
+      {name:"Voltage Sensor Module (max 25V)", where:"Amazon India"},
+      {name:"ACS712 Current Sensor (5A)", where:"Amazon / Robu.in"},
+      {name:"16x2 LCD + I2C Adapter", where:"Local shop / Amazon"},
+      {name:"Solar Panel (6V, 1W)", where:"Amazon India"},
+      {name:"Connecting Wires", where:"Local electronics shop"},
+    ],
+    circuit:`
+  SOLAR PANEL (+)──────►[Voltage Sensor IN+]──►Arduino A0
+  SOLAR PANEL (-)──────►[Voltage Sensor IN-]──►Arduino GND
+
+  SOLAR PANEL (+)──────►[ACS712 IP+]──►[ACS712 IP-]──►Load
+  ACS712 OUTPUT ───────►Arduino A1
+
+  ARDUINO UNO            LCD via I2C
+  ┌──────────────┐        ┌──────────────┐
+  │           A4 ├───────►│ SDA          │
+  │           A5 ├───────►│ SCL          │
+  │           5V ├───────►│ VCC          │
+  │          GND ├───────►│ GND          │
+  └──────────────┘        └──────────────┘`,
+    pins:[
+      {from:"Solar Panel (+)", to:"Voltage Sensor IN+", note:"Voltage measurement"},
+      {from:"Voltage Sensor OUT", to:"Arduino A0", note:"Analog voltage reading"},
+      {from:"Solar + wire (series)", to:"ACS712 IP+ to IP-", note:"Current flows through"},
+      {from:"ACS712 OUT", to:"Arduino A1", note:"Analog current reading"},
+      {from:"Arduino A4", to:"LCD SDA", note:"I2C display data"},
+      {from:"Arduino A5", to:"LCD SCL", note:"I2C display clock"},
+    ],
+    steps:[
+      "Connect voltage sensor IN+ to solar panel positive, IN- to negative",
+      "Connect ACS712 in series along the solar panel positive wire",
+      "Wire both sensor outputs to Arduino A0 and A1 respectively",
+      "Connect LCD via I2C adapter: SDA→A4, SCL→A5, VCC→5V, GND→GND",
+      "Upload calibration sketch — measure voltage with a real multimeter",
+      "Adjust voltage multiplier value in code to match multimeter reading",
+      "Add formula: Power (W) = Voltage × Current in the code",
+      "Upload final code — LCD shows Voltage, Current and Power on separate lines",
+    ],
+    warnings:[
+      "Voltage sensor supports maximum 25V — never exceed this limit",
+      "ACS712 becomes slightly warm during use — this is completely normal",
+      "Always calibrate with a known voltage source before trusting readings",
+      "Use thick gauge wire for the current sensing circuit section",
+    ],
+    youtube:"Solar+Energy+Monitor+Arduino+ACS712+voltage+sensor+full+tutorial",
+    buy:[
+      {name:"Robu.in", sub:"Voltage + current sensor modules", url:"https://robu.in"},
+      {name:"Amazon India", sub:"Search: ACS712 voltage sensor Arduino", url:"https://www.amazon.in/s?k=acs712+voltage+sensor+arduino"},
+    ],
+    tags:["Arduino","Solar","Power"]
+  },
+  {
+    id:5, title:"Voice Controlled Robot", cat:"embedded", diff:"medium",
+    desc:"4-wheel robot car controlled by voice commands via Bluetooth. Speak forward, backward, left, right into your phone to drive the robot in real-time.",
+    time:"3–4 days",
+    components:[
+      {name:"Arduino Uno", where:"Robu.in / Amazon"},
+      {name:"L298N Motor Driver Module", where:"Amazon / Robu.in"},
+      {name:"Robot Chassis + 4 DC Motors", where:"Robu.in / Amazon"},
+      {name:"HC-05 Bluetooth Module", where:"Amazon India"},
+      {name:"9V Battery + Clip", where:"Local electronics shop"},
+      {name:"4 Rubber Wheels", where:"Included in chassis kit"},
+    ],
+    circuit:`
+  ARDUINO UNO            L298N Motor Driver
+  ┌──────────────┐        ┌──────────────────┐
+  │           D3 ├───────►│ IN1              ├──► Left Motor (+)
+  │           D4 ├───────►│ IN2              ├──► Left Motor (-)
+  │           D5 ├───────►│ IN3              ├──► Right Motor (+)
+  │           D6 ├───────►│ IN4              ├──► Right Motor (-)
+  │          GND ├───────►│ GND              │
+  └──────────────┘  9V Battery ─────────────►│ VCC (12V pin)
+                           └──────────────────┘
+
+  ARDUINO UNO            HC-05 Bluetooth
+  ┌──────────────┐        ┌──────────────┐
+  │    TX (D1)   ├───────►│ RX           │
+  │    RX (D0)   │◄───────┤ TX           │
+  │           5V ├───────►│ VCC          │
+  │          GND ├───────►│ GND          │
+  └──────────────┘        └──────────────┘`,
+    pins:[
+      {from:"Arduino D3", to:"L298N IN1", note:"Left motor forward/back"},
+      {from:"Arduino D4", to:"L298N IN2", note:"Left motor forward/back"},
+      {from:"Arduino D5", to:"L298N IN3", note:"Right motor forward/back"},
+      {from:"Arduino D6", to:"L298N IN4", note:"Right motor forward/back"},
+      {from:"9V Battery", to:"L298N VCC", note:"Motor power — separate from Arduino"},
+      {from:"Arduino TX (D1)", to:"HC-05 RX", note:"Bluetooth communication"},
+      {from:"Arduino RX (D0)", to:"HC-05 TX", note:"Bluetooth communication"},
+      {from:"Arduino 5V", to:"HC-05 VCC", note:"Bluetooth power supply"},
+    ],
+    steps:[
+      "Assemble robot chassis — mount all 4 motors securely with screws",
+      "Connect L298N motor driver to left motor pair (OUT1/OUT2) and right pair (OUT3/OUT4)",
+      "Connect HC-05 Bluetooth: TX→Arduino RX, RX→Arduino TX, VCC→5V, GND",
+      "IMPORTANT — always disconnect HC-05 before uploading any code to Arduino",
+      "Upload motor test code first — verify each wheel spins in correct direction",
+      "Swap motor wire pairs on L298N if any wheel spins in wrong direction",
+      "Download 'Arduino Bluetooth Controller' app from Google Play Store",
+      "Pair HC-05 with phone via Bluetooth Settings (default password: 1234)",
+      "Set buttons in app: F=forward, B=back, L=left, R=right, S=stop",
+      "Upload final voice+Bluetooth code and test all movement directions",
+    ],
+    warnings:[
+      "Always disconnect HC-05 before uploading code — it blocks the upload port",
+      "Never power DC motors from Arduino 5V pin — use separate 9V battery",
+      "L298N 5V enable jumper — keep it ON when using 9V supply",
+      "Check wheel spin direction before final assembly — swap wires if wrong",
+    ],
+    youtube:"Voice+Controlled+Robot+Arduino+HC05+Bluetooth+complete+tutorial",
+    buy:[
+      {name:"Robu.in", sub:"Complete robot car kits with chassis + motors", url:"https://robu.in"},
+      {name:"Amazon India", sub:"Search: Arduino robot car kit HC05", url:"https://www.amazon.in/s?k=arduino+robot+car+kit+hc05"},
+    ],
+    tags:["Arduino","Bluetooth","Robot"]
+  },
+  {
+    id:6, title:"ECG Heart Monitor", cat:"embedded", diff:"hard",
+    desc:"Portable ECG monitor that reads heart electrical signals using AD8232 sensor. Displays live waveform on OLED screen with real-time BPM heart rate calculation.",
+    time:"4–5 days",
+    components:[
+      {name:"Arduino Nano", where:"Amazon / Robu.in"},
+      {name:"AD8232 ECG Sensor Module", where:"Amazon / Robu.in"},
+      {name:"ECG Electrode Pads (10 pcs)", where:"Medical shop / Amazon"},
+      {name:"3.5mm Electrode Cable (3-lead)", where:"Amazon India"},
+      {name:"0.96 inch OLED Display", where:"Amazon India"},
+      {name:"Li-Po Battery 3.7V 500mAh", where:"Amazon India"},
+    ],
+    circuit:`
+  ARDUINO NANO           AD8232 ECG Module
+  ┌──────────────┐        ┌──────────────────┐
+  │           A0 │◄───────┤ OUTPUT           │
+  │           D4 ├───────►│ LO+ (Lead-off)   │
+  │           D5 ├───────►│ LO- (Lead-off)   │
+  │         3.3V ├───────►│ VCC (3.3V ONLY)  │
+  │          GND ├───────►│ GND              │
+  └──────────────┘        │ RA ──────────────┼──► Red electrode (Right arm)
+                          │ LA ──────────────┼──► Yellow electrode (Left arm)
+                          │ RL ──────────────┼──► Green electrode (Right leg)
+                          └──────────────────┘
+
+  ARDUINO NANO           OLED Display (I2C)
+  ┌──────────────┐        ┌──────────────┐
+  │           A4 ├───────►│ SDA          │
+  │           A5 ├───────►│ SCL          │
+  │         3.3V ├───────►│ VCC          │
+  │          GND ├───────►│ GND          │
+  └──────────────┘        └──────────────┘`,
+    pins:[
+      {from:"AD8232 OUTPUT", to:"Arduino Nano A0", note:"ECG analog signal input"},
+      {from:"AD8232 LO+", to:"Arduino Nano D4", note:"Lead-off detection"},
+      {from:"AD8232 LO-", to:"Arduino Nano D5", note:"Lead-off detection"},
+      {from:"Arduino 3.3V", to:"AD8232 VCC", note:"⚠️ 3.3V only — NOT 5V"},
+      {from:"AD8232 RA (Red wire)", to:"Right arm electrode pad", note:"Right arm"},
+      {from:"AD8232 LA (Yellow wire)", to:"Left arm electrode pad", note:"Left arm"},
+      {from:"AD8232 RL (Green wire)", to:"Right leg/stomach pad", note:"Reference ground"},
+      {from:"Arduino A4", to:"OLED SDA", note:"I2C display data"},
+      {from:"Arduino A5", to:"OLED SCL", note:"I2C display clock"},
+    ],
+    steps:[
+      "Install libraries in Arduino IDE: Adafruit SSD1306, Adafruit GFX",
+      "Connect AD8232 as per pin table — use 3.3V NOT 5V for VCC",
+      "Connect electrode cable: Red→RA, Yellow→LA, Green→RL on AD8232",
+      "Stick electrode pads: Red on right wrist, Yellow on left wrist, Green on stomach",
+      "Upload basic ECG Serial Plotter code first — go to Tools → Serial Plotter",
+      "You should see a live heartbeat waveform — adjust electrode placement if flat",
+      "Once signal looks clean, upgrade code to display waveform on OLED",
+      "Add BPM calculation by detecting R-peaks and counting per minute",
+      "Ask subject to sit still and breathe normally during measurement",
+    ],
+    warnings:[
+      "⚠️ For educational purposes ONLY — this is NOT a certified medical device",
+      "Never use on anyone with a pacemaker or known heart condition",
+      "AD8232 uses 3.3V — connecting to 5V will damage the sensor",
+      "Keep all wires far from AC mains — electrical interference ruins the signal",
+      "Electrode pads are single-use — always use fresh pads for each session",
+    ],
+    youtube:"ECG+Heart+Monitor+Arduino+AD8232+OLED+complete+tutorial",
+    buy:[
+      {name:"Amazon India", sub:"Search: AD8232 ECG module Arduino", url:"https://www.amazon.in/s?k=ad8232+ecg+module+arduino"},
+      {name:"Robu.in", sub:"AD8232 ECG sensor modules in stock", url:"https://robu.in"},
+    ],
+    tags:["Arduino","ECG","AD8232"]
+  },
+];
+
+let currentTab = 'all';
+let savedIds = JSON.parse(localStorage.getItem('svtech_v4') || '[]');
+let currentPage = 'home';
+
+function renderProjects(list) {
+  const c = document.getElementById('projects-list');
+  if (!list.length) {
+    c.innerHTML = '<div style="text-align:center;padding:40px 0;color:#4b5563"><i class="ti ti-search-off" style="font-size:40px;display:block;margin-bottom:8px"></i>No projects found</div>';
+    return;
+  }
+  c.innerHTML = list.map(p => `
+    <div class="project-card ${p.diff}" onclick="openDetail(${p.id})">
+      <div class="card-row">
+        <div style="flex:1">
+          <div class="card-title">${p.title}</div>
+          <div class="card-desc">${p.desc.substring(0,90)}...</div>
+        </div>
+        <span class="diff-badge ${p.diff}-badge">${p.diff[0].toUpperCase()+p.diff.slice(1)}</span>
+      </div>
+      <div class="card-meta">
+        <span class="meta-pill pill-time"><i class="ti ti-clock" style="font-size:11px"></i>${p.time}</span>
+        ${p.tags.map(t=>`<span class="meta-pill pill-tag">${t}</span>`).join('')}
+      </div>
+      <div class="card-actions">
+        <span class="action-btn"><i class="ti ti-circuit-board" style="font-size:14px"></i> Circuit included</span>
+        <span class="action-btn"><i class="ti ti-brand-youtube" style="font-size:14px"></i> Tutorial</span>
+        <span class="save-btn" style="color:${savedIds.includes(p.id)?'#3b82f6':'#374151'}" onclick="toggleSave(event,${p.id})">
+          <i class="ti ti-bookmark${savedIds.includes(p.id)?'-filled':''}"></i>
+        </span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openDetail(id) {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  const diffColor = p.diff==='easy'?'pill-green':p.diff==='medium'?'pill-orange':'pill-red';
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-title">${p.title}</div>
+    <div class="detail-pills">
+      <span class="d-pill ${diffColor}">${p.diff[0].toUpperCase()+p.diff.slice(1)}</span>
+      <span class="d-pill" style="background:#0d1b3e;color:#93c5fd"><i class="ti ti-clock" style="font-size:11px"></i> ${p.time}</span>
+      ${p.tags.map(t=>`<span class="d-pill" style="background:#1e2d5a;color:#7dd3fc">${t}</span>`).join('')}
+    </div>
+    <div class="detail-desc">${p.desc}</div>
+
+    <div class="dsec">
+      <div class="dsec-title"><i class="ti ti-tool" style="font-size:15px"></i> Components Required</div>
+      ${p.components.map(c=>`
+        <div class="comp-row">
+          <div><div class="comp-name">${c.name}</div><div class="comp-where">📍 ${c.where}</div></div>
+          <i class="ti ti-check" style="color:#4ade80;font-size:16px"></i>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="dsec">
+      <div class="dsec-title"><i class="ti ti-topology-star" style="font-size:15px"></i> Circuit Wiring Diagram</div>
+      <div class="circuit-box"><pre>${p.circuit}</pre></div>
+    </div>
+
+    <div class="dsec">
+      <div class="dsec-title"><i class="ti ti-plug-connected" style="font-size:15px"></i> Pin Connection Table</div>
+      <table class="pin-table">
+        <tr><th>From</th><th>To</th><th>Purpose</th></tr>
+        ${p.pins.map(pin=>`<tr><td class="pin-from">${pin.from}</td><td class="pin-to">${pin.to}</td><td>${pin.note}</td></tr>`).join('')}
+      </table>
+    </div>
+
+    <div class="dsec">
+      <div class="dsec-title"><i class="ti ti-list-numbers" style="font-size:15px"></i> Step-by-Step Build Guide</div>
+      ${p.steps.map((s,i)=>`
+        <div class="step-item">
+          <div class="step-num">${i+1}</div>
+          <div class="step-text">${s}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="dsec">
+      <div class="dsec-title"><i class="ti ti-alert-triangle" style="font-size:15px"></i> Important — Avoid These Mistakes</div>
+      ${p.warnings.map(w=>`
+        <div class="warn-item">
+          <i class="ti ti-alert-circle" style="color:#f87171;font-size:16px;flex-shrink:0;margin-top:2px"></i>
+          <span>${w}</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="dsec">
+      <div class="dsec-title"><i class="ti ti-shopping-bag" style="font-size:15px"></i> Where to Buy Components</div>
+      ${p.buy.map(b=>`
+        <a class="buy-btn" href="${b.url}" target="_blank">
+          <i class="ti ti-external-link" style="color:#60a5fa;font-size:22px;flex-shrink:0"></i>
+          <div style="flex:1"><div class="buy-name">${b.name}</div><div class="buy-sub">${b.sub}</div></div>
+          <i class="ti ti-chevron-right" style="color:#4b5563"></i>
+        </a>
+      `).join('')}
+    </div>
+
+    <div class="dsec">
+      <div class="dsec-title"><i class="ti ti-brand-youtube" style="font-size:15px"></i> Video Tutorial</div>
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=${p.youtube}" target="_blank">
+        <i class="ti ti-brand-youtube" style="color:#f87171;font-size:32px;flex-shrink:0"></i>
+        <div>
+          <div class="yt-label">Watch ${p.title} on YouTube</div>
+          <div class="yt-sub">Tap to open tutorial search on YouTube</div>
+        </div>
+      </a>
+    </div>
+  `;
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('overlay').scrollTop = 0;
+}
+
+function closeDetail() { document.getElementById('overlay').classList.remove('open'); }
+function handleOverlay(e) { if (e.target === document.getElementById('overlay')) closeDetail(); }
+
+function switchTab(el, cat) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentTab = cat;
+  filterProjects();
+}
+
+function filterProjects() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  let list = currentPage === 'saved' ? projects.filter(p => savedIds.includes(p.id)) : projects;
+  if (currentTab !== 'all') list = list.filter(p => p.cat === currentTab);
+  if (q) list = list.filter(p => p.title.toLowerCase().includes(q) || p.tags.some(t => t.toLowerCase().includes(q)));
+  renderProjects(list);
+}
+
+function toggleSave(e, id) {
+  e.stopPropagation();
+  savedIds = savedIds.includes(id) ? savedIds.filter(x => x !== id) : [...savedIds, id];
+  localStorage.setItem('svtech_v4', JSON.stringify(savedIds));
+  filterProjects();
+}
+
+function setNav(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('nav-' + page)?.classList.add('active');
+  if (page === 'about') {
+    document.getElementById('projects-list').innerHTML = `
+      <div style="background:#0a0e1a;border:0.5px solid #1e2d5a;border-radius:14px;padding:20px;text-align:center">
+        <div style="width:60px;height:60px;background:#1e3a8a;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px">
+          <i class="ti ti-cpu" style="color:#60a5fa;font-size:28px"></i>
+        </div>
+        <div style="font-size:18px;font-weight:700;color:#e8eaf0;margin-bottom:6px">SV Tech ECE Lab</div>
+        <div style="font-size:12px;color:#6b7280;line-height:1.7">A free ECE project guide app with circuit diagrams, step-by-step instructions, component lists and YouTube tutorials. Built for ECE students to build real-life projects.</div>
+        <div style="margin-top:16px;font-size:11px;color:#4b5563">Developed by SV Tech • 2026</div>
+      </div>`;
+  } else {
+    filterProjects();
+  }
+}
+
+const aiAnswers = {
+  "where to buy": "Best places in India: Robu.in (best selection & price), Amazon India (fast delivery). For local shopping visit SP Road Bangalore, Lamington Road Mumbai, or your nearest ECE component market.",
+  "circuit": "Every project in this app has a full circuit wiring diagram and pin connection table. Just tap any project card and scroll to the Circuit section!",
+  "youtube": "Each project has a YouTube button at the bottom of the detail page. Tap it to open tutorial search directly on YouTube for that specific project.",
+  "arduino": "Arduino Uno is the best starting board for ECE projects. Buy from Robu.in or Amazon. Program it using the free Arduino IDE from arduino.cc.",
+  "easy": "Best easy projects for beginners: RFID Attendance System and Solar Energy Monitor. Both take 1-2 days and cost under ₹900.",
+  "beginners": "Start with RFID Attendance or Solar Monitor projects — they are Easy level, low cost and great for learning. Tap them for full guide!",
+  "component": "Each project detail page has a full components list with exactly where to buy each part in India. Tap any project to see the list.",
+};
+
+function askAI() {
+  const q = document.getElementById('ai-q').value.trim().toLowerCase();
+  if (!q) return;
+  const ans = document.getElementById('ai-ans');
+  ans.style.display = 'block';
+  let resp = "Tap any project card to see its full circuit diagram, pin connections, step-by-step guide and YouTube tutorial. For components, buy from Robu.in or Amazon India.";
+  for (const k in aiAnswers) { if (q.includes(k)) { resp = aiAnswers[k]; break; } }
+  ans.textContent = resp;
+}
+document.getElementById('ai-q').addEventListener('keypress', e => { if (e.key === 'Enter') askAI(); });
+renderProjects(projects);
+</script>
+</body>
+</html>
